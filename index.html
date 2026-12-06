@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFF3CC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cantinho do Mel" />
+  <title>Cantinho do Mel 🍯 | Finanças do Casal</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%AF%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ================= TELA DE LOGIN DO CASAL ================= -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div id="login-bear-art" class="login-illustration"></div>
+      <div class="login-badge">🍯 Nosso Bosque Particular</div>
+      <h1 id="login-couple-title" class="login-title">Nosso Cantinho do Mel</h1>
+      <p id="login-subtitle" class="login-subtitle">Quem está chegando para cuidar do nosso potinho hoje?</p>
+
+      <div id="login-cloud-banner" class="sync-pill synced hidden" style="margin-bottom: 14px;">
+        ☁️ Conectado ao Pote na Nuvem do Casal!
+      </div>
+
+      <div id="login-error" class="error-msg hidden"></div>
+
+      <form id="login-form">
+        <div class="profile-picker">
+          <button type="button" class="profile-option selected" data-role="her" id="pick-her">
+            <div class="profile-avatar" id="login-avatar-her"></div>
+            <span class="profile-name" id="login-name-her">Luiza</span>
+            <span class="profile-tag">Ursinho Pooh 🍯</span>
+          </button>
+          <button type="button" class="profile-option" data-role="him" id="pick-him">
+            <div class="profile-avatar" id="login-avatar-him"></div>
+            <span class="profile-name" id="login-name-him">Matheus</span>
+            <span class="profile-tag">Leitão 🐷</span>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-username">Login 👤</label>
+          <input type="text" id="login-username" class="form-input" value="Luiza" placeholder="Luiza ou Matheus" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password" id="login-password-label">Senha 🔑</label>
+          <input type="password" id="login-password" class="form-input" placeholder="Digite a sua senha..." autocomplete="current-password" required />
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:700;color:var(--cocoa-700);margin-bottom:16px;cursor:pointer;">
+          <input type="checkbox" id="login-remember" checked style="accent-color:var(--berry-500);width:17px;height:17px;" />
+          Lembrar de mim neste aparelho
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">
+          Entrar no Nosso Cantinho 🍯
+        </button>
+
+        <details class="new-device-details" id="login-device-details">
+          <summary>☁️ Entrando de um celular ou computador novo?</summary>
+          <p style="font-size:0.8rem;color:var(--cocoa-700);margin:8px 0;">
+            Se vocês já ativaram a Nuvem em outro aparelho, cole aqui o <strong>Código do Pote</strong> (ou abra o Link Mágico enviado no WhatsApp) para trazer todos os dados:
+          </p>
+          <input type="text" id="login-pot-code" class="form-input" placeholder="Ex: MEL1.eyJtb2RlIjoi..." style="font-size:0.85rem;padding:9px 12px;" />
+        </details>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= APLICAÇÃO PRINCIPAL ================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-logo" title="Cantinho do Mel">🍯</div>
+          <div>
+            <h1 class="brand-title" id="header-couple-title">Nosso Cantinho do Mel</h1>
+            <p class="brand-greeting" id="header-greeting">Que o nosso dia seja doce como mel! 🐝</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="sync-status-btn" class="sync-pill" title="Status da sincronização em nuvem">
+            <span id="sync-status-dot">📱</span>
+            <span id="sync-status-text">Salvo no aparelho</span>
+          </button>
+
+          <button type="button" id="active-user-btn" class="user-chip" title="Trocar perfil ou sair">
+            <span class="user-chip-avatar" id="header-user-avatar"></span>
+            <span id="header-user-name">Amor</span>
+            <span style="font-size:0.75rem;opacity:0.65;">▾</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navegação Desktop + Seletor de Mês -->
+    <div class="desktop-tabs">
+      <nav class="tab-pills" aria-label="Seções principais">
+        <button type="button" class="tab-btn active" data-tab="overview">🏡 Nosso Bosque</button>
+        <button type="button" class="tab-btn" data-tab="expenses">🍫 Gastos</button>
+        <button type="button" class="tab-btn" data-tab="wealth">🍯 Renda & Potes</button>
+        <button type="button" class="tab-btn" data-tab="goals">🌟 Metas & Sonhos</button>
+        <button type="button" class="tab-btn" data-tab="settings">☁️ Casal & Nuvem</button>
+      </nav>
+
+      <div class="month-switcher" id="month-switcher-box">
+        <button type="button" class="month-nav-btn" id="prev-month-btn" title="Mês anterior">‹</button>
+        <span class="month-label" id="current-month-label">Dezembro 2026</span>
+        <button type="button" class="month-nav-btn" id="next-month-btn" title="Próximo mês">›</button>
+        <button type="button" class="btn btn-soft btn-sm" id="toggle-all-months-btn" style="padding:4px 10px;font-size:0.76rem;">Ver Tudo</button>
+      </div>
+    </div>
+
+    <!-- CONTEÚDO DAS ABAS -->
+    <main class="main-container">
+
+      <!-- ============ ABA 1: VISÃO GERAL ("NOSSO BOSQUE") ============ -->
+      <section id="tab-overview" class="tab-panel">
+        <div class="quick-honey-banner">
+          <div class="quick-banner-left">
+            <div class="quick-banner-bear" id="banner-bear-art"></div>
+            <div>
+              <h2 class="quick-banner-title">Comprou alguma coisinha hoje? 🍫🛒</h2>
+              <p class="quick-banner-desc">Anote rapidinho em segundos — o dia e a hora ficam salvos automaticamente!</p>
+              <div class="quick-preset-row">
+                <button type="button" class="preset-chip" data-preset="Chocolate / Docinho|docinhos|mimo">🍫 Chocolate</button>
+                <button type="button" class="preset-chip" data-preset="Compras no Mercado|mercado|rotina">🛒 Mercado</button>
+                <button type="button" class="preset-chip" data-preset="Café / Padaria|docinhos|mimo">🥐 Padaria</button>
+                <button type="button" class="preset-chip" data-preset="Lanche / Delivery|restaurante|juntos">🍔 Lanche</button>
+                <button type="button" class="preset-chip" data-preset="Mimo / Cuidado|mimos|mimo">🌸 Mimo</button>
+                <button type="button" class="preset-chip" data-preset="Farmácia|saude|essencial">💊 Farmácia</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="banner-add-expense-btn" style="flex-shrink:0;">
+            + Anotar Gastinho 🍯
+          </button>
+        </div>
+
+        <!-- 4 Indicadores Principais -->
+        <div class="kpi-grid">
+          <div class="kpi-card income">
+            <div class="kpi-top">
+              <span class="kpi-label">Renda do Período</span>
+              <span class="kpi-icon">🌼</span>
+            </div>
+            <div class="kpi-value" id="kpi-income">R$ 0,00</div>
+            <div class="kpi-sub" id="kpi-income-sub">Entradas de vocês dois</div>
+          </div>
+
+          <div class="kpi-card expense">
+            <div class="kpi-top">
+              <span class="kpi-label">Gastos Anotados</span>
+              <span class="kpi-icon">🛍️</span>
+            </div>
+            <div class="kpi-value" id="kpi-expense">R$ 0,00</div>
+            <div class="kpi-sub" id="kpi-expense-sub">0 compras registradas</div>
+          </div>
+
+          <div class="kpi-card balance">
+            <div class="kpi-top">
+              <span class="kpi-label">Sobrinha no Pote</span>
+              <span class="kpi-icon">🍯</span>
+            </div>
+            <div class="kpi-value" id="kpi-balance">R$ 0,00</div>
+            <div class="kpi-sub" id="kpi-balance-sub">Renda menos gastos</div>
+          </div>
+
+          <div class="kpi-card invest">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Investido</span>
+              <span class="kpi-icon">🏺</span>
+            </div>
+            <div class="kpi-value" id="kpi-investments">R$ 0,00</div>
+            <div class="kpi-sub" id="kpi-investments-sub">Fixa + Variável guardados</div>
+          </div>
+        </div>
+
+        <!-- Gráficos: Com o quê? & Por quê? -->
+        <div class="equal-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">🍩 Com o quê estamos gastando?</h3>
+                <p class="card-subtitle">Divisão por tipo de compra no período</p>
+              </div>
+            </div>
+            <div class="chart-box" id="cat-chart-wrap">
+              <canvas id="categoryChart"></canvas>
+            </div>
+            <div id="category-breakdown-list" class="breakdown-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">💭 Por que estamos gastando?</h3>
+                <p class="card-subtitle">Entenda o motivo por trás de cada escolha</p>
+              </div>
+            </div>
+            <div class="chart-box" id="why-chart-wrap">
+              <canvas id="whyChart"></canvas>
+            </div>
+            <div id="why-breakdown-list" class="breakdown-list"></div>
+          </div>
+        </div>
+
+        <!-- Patrimônio (Renda Fixa vs Variável) + Últimos Gastos -->
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">🕰️ Últimos Gastinhos do Casal</h3>
+                <p class="card-subtitle">Tudo salvo com quem comprou, dia e hora exata</p>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="see-all-expenses-btn">Ver todos →</button>
+            </div>
+            <div id="recent-expenses-list" class="entry-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">🏺 Nossos Potes & Sonhos</h3>
+                <p class="card-subtitle">Equilíbrio entre Renda Fixa, Variável e Metas</p>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="see-wealth-btn">Cuidar dos Potes →</button>
+            </div>
+            <div class="chart-box" style="height:200px;" id="wealth-chart-wrap">
+              <canvas id="wealthChart"></canvas>
+            </div>
+            <div id="overview-goals-mini" class="breakdown-list" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ABA 2: DIÁRIO DE GASTOS ============ -->
+      <section id="tab-expenses" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🍫 Diário de Gastos do Casal</h2>
+              <p class="card-subtitle">Do chocolatinho ao mercado do mês — tudo anotadinho com dia e hora</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="expenses-add-btn">+ Novo Gasto 🍯</button>
+          </div>
+
+          <div class="filters-bar">
+            <input type="search" id="filter-search" class="form-input" placeholder="🔍 Buscar chocolate, mercado, farmácia..." />
+            <select id="filter-category" class="form-select">
+              <option value="all">Todas as categorias</option>
+            </select>
+            <select id="filter-why" class="form-select">
+              <option value="all">Todos os motivos ("Por quê")</option>
+            </select>
+            <select id="filter-who" class="form-select">
+              <option value="all">Ambos (Ela + Ele)</option>
+              <option value="her" id="filter-who-her">Só Ela 💕</option>
+              <option value="him" id="filter-who-him">Só Ele 🐻</option>
+              <option value="both">Juntinhos 💑</option>
+            </select>
+          </div>
+
+          <div id="filtered-summary-bar" style="background:var(--bg-honey-soft);padding:10px 16px;border-radius:14px;margin-bottom:14px;display:flex;justify-content:space-between;font-weight:800;font-size:0.9rem;">
+            <span id="filtered-count-label">0 lançamentos</span>
+            <span id="filtered-total-label">Total: R$ 0,00</span>
+          </div>
+
+          <div id="full-expenses-list" class="entry-list"></div>
+        </div>
+      </section>
+
+      <!-- ============ ABA 3: RENDA, RENDA FIXA & RENDA VARIÁVEL ============ -->
+      <section id="tab-wealth" class="tab-panel hidden">
+        <!-- Resumo dos 3 Potes -->
+        <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="kpi-card income">
+            <div class="kpi-top">
+              <span class="kpi-label">Nossa Renda (Mês)</span>
+              <span class="kpi-icon">🌼</span>
+            </div>
+            <div class="kpi-value" id="wealth-kpi-income">R$ 0,00</div>
+            <div class="kpi-sub">Salários e ganhos extras</div>
+          </div>
+          <div class="kpi-card balance">
+            <div class="kpi-top">
+              <span class="kpi-label">Renda Fixa</span>
+              <span class="kpi-icon">🛡️</span>
+            </div>
+            <div class="kpi-value" id="wealth-kpi-fixed">R$ 0,00</div>
+            <div class="kpi-sub">Potinhos seguros rendendo</div>
+          </div>
+          <div class="kpi-card invest">
+            <div class="kpi-top">
+              <span class="kpi-label">Renda Variável</span>
+              <span class="kpi-icon">🌱</span>
+            </div>
+            <div class="kpi-value" id="wealth-kpi-variable">R$ 0,00</div>
+            <div class="kpi-sub" id="wealth-kpi-var-diff">Ações, FIIs e ativos</div>
+          </div>
+        </div>
+
+        <!-- Bloco 1: Renda Mensal -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">🌼 Nossa Renda (Salários & Entradas)</h2>
+              <p class="card-subtitle">Coloquem aqui o salário, freelas, bônus ou qualquer entrada do casal</p>
+            </div>
+            <button type="button" class="btn btn-honey" id="add-income-btn">+ Adicionar Renda</button>
+          </div>
+          <div id="incomes-list" class="entry-list"></div>
+        </div>
+
+        <!-- Blocos 2 e 3: Renda Fixa e Renda Variável -->
+        <div class="equal-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🛡️ Renda Fixa (Pote Seguro)</h2>
+                <p class="card-subtitle">Caixinha, CDB, Tesouro Direto, LCI/LCA, Poupança</p>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="add-fixed-btn">+ Novo Pote Fixo</button>
+            </div>
+            <div id="fixed-list" class="entry-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">🌱 Renda Variável (Horta do Futuro)</h2>
+                <p class="card-subtitle">Ações, Fundos Imobiliários (FIIs), ETFs, Cripto</p>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="add-variable-btn">+ Novo Ativo</button>
+            </div>
+            <div id="variable-list" class="entry-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ABA 4: METAS & SONHOS DO CASAL ============ -->
+      <section id="tab-goals" class="tab-panel hidden">
+        <div class="quick-honey-banner" style="background:linear-gradient(135deg, #FFEAF1 0%, #FFF4D2 100%);">
+          <div class="quick-banner-left">
+            <div style="width:54px;height:80px;flex-shrink:0;" id="goals-balloon-art"></div>
+            <div>
+              <h2 class="quick-banner-title">Nossa Lista de Sonhos & Compras 🌟</h2>
+              <p class="quick-banner-desc">Tudo o que estamos planejando comprar juntos, quanto custa e quanto falta para realizar!</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn-pink" id="add-goal-btn" style="flex-shrink:0;">
+            + Nova Meta / Sonho 💖
+          </button>
+        </div>
+
+        <div id="goals-grid" class="goals-grid"></div>
+      </section>
+
+      <!-- ============ ABA 5: CASAL & NUVEM ============ -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="equal-grid">
+          <!-- Sincronização na Nuvem -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">☁️ Sincronizar em Qualquer Lugar</h2>
+                <p class="card-subtitle">Para vocês entrarem do celular no mercado, de casa ou do trabalho</p>
+              </div>
+            </div>
+
+            <div id="cloud-connected-box" class="hidden" style="background:var(--bg-sage-soft);border:2px solid #B7DFA9;border-radius:18px;padding:16px;margin-bottom:16px;">
+              <div style="font-weight:800;color:#2F6820;margin-bottom:6px;font-size:1rem;">
+                ✅ Pote na Nuvem Ativo e Sincronizado!
+              </div>
+              <p style="font-size:0.86rem;color:var(--cocoa-700);margin-bottom:12px;">
+                Envie o <strong>Link Mágico</strong> abaixo no WhatsApp do seu amor! Ao tocar no link uma única vez, o celular dela já fica conectado automaticamente à mesma nuvem:
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" class="btn btn-pink btn-sm" id="share-whatsapp-btn">💬 Enviar no WhatsApp</button>
+                <button type="button" class="btn btn-honey btn-sm" id="copy-magic-link-btn">🔗 Copiar Link Mágico</button>
+                <button type="button" class="btn btn-soft btn-sm" id="force-sync-btn">🔄 Sincronizar Agora</button>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label class="form-label">Código do Pote (para entrar em qualquer PC novo):</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="text" id="display-pot-code" class="form-input" readonly style="font-size:0.8rem;padding:8px 10px;" />
+                  <button type="button" class="btn btn-soft btn-sm" id="copy-pot-code-btn">Copiar</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="disconnect-cloud-btn" style="color:var(--berry-600);padding-left:0;">
+                Desconectar nuvem deste aparelho
+              </button>
+            </div>
+
+            <div id="cloud-setup-box">
+              <div style="background:var(--bg-honey-soft);border-radius:16px;padding:14px;margin-bottom:14px;font-size:0.87rem;color:var(--cocoa-700);">
+                🍯 <strong>Como funciona:</strong> Os dados ficam guardados num arquivo secreto só de vocês (GitHub Gist Privado ou Firebase), 100% grátis e sem nunca expirar!
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Já tem o Código do Pote de outro aparelho?</label>
+                <div style="display:flex;gap:8px;">
+                  <input type="text" id="settings-pot-input" class="form-input" placeholder="Cole o código MEL1... aqui" />
+                  <button type="button" class="btn btn-honey btn-sm" id="connect-pot-btn">Conectar</button>
+                </div>
+              </div>
+
+              <hr style="border:none;border-top:1.5px dashed var(--border-warm);margin:16px 0;" />
+
+              <details style="margin-bottom:12px;">
+                <summary style="cursor:pointer;font-weight:800;color:var(--cocoa-900);font-size:0.92rem;">
+                  ✨ Criar novo Pote na Nuvem com GitHub (Recomendado)
+                </summary>
+                <div style="margin-top:10px;">
+                  <p style="font-size:0.82rem;color:var(--cocoa-700);margin-bottom:8px;">
+                    Cole um Token do GitHub com permissão apenas de <code>Gists</code>. O site criará automaticamente seu cofre privado na nuvem e gerará o Link Mágico da esposa!
+                  </p>
+                  <input type="password" id="github-token-input" class="form-input" placeholder="Token GitHub (ghp_... ou github_pat_...)" style="margin-bottom:8px;" />
+                  <button type="button" class="btn btn-primary btn-sm" id="create-gist-cloud-btn">Criar Pote na Nuvem ☁️</button>
+                </div>
+              </details>
+
+              <details>
+                <summary style="cursor:pointer;font-weight:800;color:var(--cocoa-900);font-size:0.92rem;">
+                  🔥 Ou conectar com Firebase Realtime Database
+                </summary>
+                <div style="margin-top:10px;">
+                  <input type="url" id="firebase-url-input" class="form-input" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" style="margin-bottom:8px;" />
+                  <button type="button" class="btn btn-soft btn-sm" id="connect-firebase-btn">Conectar Firebase</button>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- Personalização do Casal & Backup -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">💑 Carinho & Perfil do Casal</h2>
+                <p class="card-subtitle">Deixe os nomes e a senha do jeitinho de vocês</p>
+              </div>
+            </div>
+
+            <form id="couple-settings-form">
+              <div class="form-group">
+                <label class="form-label">Título fofo do site</label>
+                <input type="text" id="set-couple-title" class="form-input" placeholder="Nosso Cantinho do Mel" />
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                  <label class="form-label">Perfil dela (Pooh 🍯)</label>
+                  <input type="text" id="set-her-name" class="form-input" placeholder="Luiza" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Perfil dele (Leitão 🐷)</label>
+                  <input type="text" id="set-him-name" class="form-input" placeholder="Matheus" />
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                  <label class="form-label">Nova senha Luiza (opcional)</label>
+                  <input type="password" id="set-her-password" class="form-input" placeholder="Manter atual" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nova senha Matheus (opcional)</label>
+                  <input type="password" id="set-him-password" class="form-input" placeholder="Manter atual" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-honey btn-block">Salvar Carinho ✨</button>
+            </form>
+
+            <hr style="border:none;border-top:1.5px solid var(--border-warm);margin:20px 0;" />
+
+            <h3 class="card-title" style="font-size:1rem;margin-bottom:10px;">📦 Backup & Planilha</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-sm" id="export-csv-btn">📊 Baixar Excel/CSV</button>
+              <button type="button" class="btn btn-soft btn-sm" id="export-json-btn">💾 Salvar Backup</button>
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                📂 Restaurar Backup
+                <input type="file" id="import-json-file" accept=".json" class="hidden" />
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="logout-btn" style="color:var(--berry-600);">🚪 Sair / Trocar Perfil</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Botão Flutuante Rápido -->
+    <button type="button" class="fab-expense" id="fab-add-expense">
+      <span>🍯</span>
+      <span>+ Gastinho</span>
+    </button>
+
+    <!-- Barra de Navegação Mobile -->
+    <nav class="mobile-bottom-nav" aria-label="Menu inferior">
+      <button type="button" class="mob-nav-btn active" data-tab="overview">
+        <span class="mob-icon">🏡</span>
+        <span>Bosque</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="expenses">
+        <span class="mob-icon">🍫</span>
+        <span>Gastos</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="wealth">
+        <span class="mob-icon">🍯</span>
+        <span>Rendas</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="goals">
+        <span class="mob-icon">🌟</span>
+        <span>Metas</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="settings">
+        <span class="mob-icon">☁️</span>
+        <span>Casal</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= MODAL UNIFICADO FOFO ================= -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-panel" id="modal-content"></div>
+  </div>
+
+  <script src="./illustrations.js"></script>
+  <script src="./sync.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
